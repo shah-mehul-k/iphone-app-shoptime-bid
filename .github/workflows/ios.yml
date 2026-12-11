@@ -1,0 +1,36 @@
+name: iOS build & test
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  kit-linux:
+    name: ShopTimeBidKit unit tests (Linux)
+    runs-on: ubuntu-latest
+    container: swift:6.0-noble
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift test --package-path Packages/ShopTimeBidKit
+
+  app-ios:
+    name: App build + unit + UI tests (iOS Simulator)
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select Xcode
+        run: sudo xcode-select -s "$(ls -d /Applications/Xcode*.app | sort -V | tail -1)"
+      - name: Regenerate project from project.yml (keeps it in sync)
+        run: |
+          brew install xcodegen
+          xcodegen generate --spec project.yml
+      - name: Test
+        run: scripts/test-ios.sh
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: TestResults
+          path: build/TestResults.xcresult
