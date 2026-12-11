@@ -29,9 +29,10 @@ final class ShopTimeBidUITests: XCTestCase {
         field.tap()
         field.typeText("desk lamp\n")
         XCTAssertTrue(app.staticTexts["4 live listings for “desk lamp”"].waitForExistence(timeout: 10))
-        // Recent search is remembered.
-        app.buttons["Cancel"].firstMatch.tap()
-        XCTAssertTrue(app.buttons["desk lamp"].waitForExistence(timeout: 5))
+        // Clearing the field shows recent searches, including this one.
+        field.tap()
+        field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: "desk lamp".count))
+        XCTAssertTrue(app.buttons["desk lamp"].firstMatch.waitForExistence(timeout: 5))
     }
 
     func testQuickSearchChipRunsSearch() {
@@ -102,7 +103,7 @@ final class ShopTimeBidUITests: XCTestCase {
         amount.typeText("0")  // 400
         XCTAssertTrue(app.buttons["reviewOfferButton"].isEnabled)
         app.buttons["reviewOfferButton"].tap()
-        let confirm = app.buttons["Offer $400.00"]
+        let confirm = app.buttons["Offer $400.00"].firstMatch
         XCTAssertTrue(confirm.waitForExistence(timeout: 5))
         confirm.tap()
         XCTAssertTrue(app.descendants(matching: .any)["offerPlaced"].waitForExistence(timeout: 5))

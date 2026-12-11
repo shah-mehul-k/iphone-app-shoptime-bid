@@ -24,6 +24,10 @@ struct SearchView: View {
             .toolbar { if case .loaded = state { filterMenu } }
             .onAppear(perform: consumePendingSearch)
             .onChange(of: model.pendingSearch) { consumePendingSearch() }
+            .onChange(of: text) {
+                // Clearing the search field goes back to recent and popular searches.
+                if text.isEmpty { state = .idle }
+            }
     }
 
     @ViewBuilder private var content: some View {
